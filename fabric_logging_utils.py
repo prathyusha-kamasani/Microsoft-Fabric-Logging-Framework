@@ -1,9 +1,7 @@
 # fabric_logging_utils.py
-# Microsoft Fabric Logging Framework - Version 3.4.3
+# Microsoft Fabric Logging Framework - Version 3.4.4
 # ================================================================================
 
-import subprocess
-import sys
 import time
 import getpass
 import os
@@ -11,22 +9,20 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Optional, Union
 
-def ensure_package(package: str, import_name: str = None) -> None:
-    """Install package if missing"""
-    import_name = import_name or package
-    try:
-        __import__(import_name)
-    except ImportError:
-        result = subprocess.run(
-            [sys.executable, "-m", "pip", "install", package, "--quiet"],
-            capture_output=True,
-            text=True
-        )
-        if result.returncode != 0:
-            print(f"Warning: Could not install {package}: {result.stderr}")
-
-# Dependencies
-ensure_package("semantic-link-labs", "sempy_labs")
+# semantic-link-labs (sempy_labs) must already be installed before this module is imported.
+# Do NOT install it at runtime: in a Fabric notebook, shelling out to pip (subprocess) mutates
+# the live kernel and can silently break print()/display() output for the rest of the session.
+# Install it once up front: run `%pip install semantic-link-labs` in the first cell, or add it
+# to the attached Spark environment.
+try:
+    import sempy_labs  # noqa: F401
+except ImportError as e:
+    raise ImportError(
+        "semantic-link-labs is required but is not installed. Install it once before importing "
+        "this module: run `%pip install semantic-link-labs` in the first cell of your notebook, "
+        "or add it to the attached Spark environment. Avoid runtime pip installs in Fabric: "
+        "they can break notebook output for the rest of the session."
+    ) from e
 
 import sempy.fabric as fabric
 from pyspark.sql import SparkSession
@@ -1050,4 +1046,4 @@ def time_operation(func):
     return wrapper
 
 # Module info
-__version__ = "3.4.3"  
+__version__ = "3.4.4"

@@ -8,7 +8,19 @@ A single-file logging framework for Microsoft Fabric that automatically creates 
 
 Download `fabric_logging_utils.py` and upload it to your Fabric notebook's **Resources** folder.
 
-### 2. Import and Initialise
+### 2. Install `semantic-link-labs`
+
+The framework depends on `semantic-link-labs`, which is not always preinstalled in Fabric. Install it once **before** importing the framework, either by running this as the first cell on its own:
+
+```python
+%pip install semantic-link-labs
+```
+
+or by adding `semantic-link-labs` as a library to the attached Spark **environment** (preferred for production, so there is nothing to install at runtime).
+
+Do not rely on a runtime `pip install`: shelling out to pip inside a Fabric notebook mutates the live kernel and can silently break `print()`/`display()` output for the rest of the session.
+
+### 3. Import and Initialise
 
 ```python
 from builtin.fabric_logging_utils import FabricLogger
@@ -17,7 +29,7 @@ from builtin.fabric_logging_utils import FabricLogger
 logger = FabricLogger("MyProject")
 ```
 
-### 3. Start Logging
+### 4. Start Logging
 
 ```python
 logger.log_operation(
@@ -117,7 +129,7 @@ logger = FabricLogger("MyProject", force_recreate=True)
 
 - Microsoft Fabric workspace with Spark compute
 - Notebook with a default lakehouse attached (recommended)
-- No additional packages required (dependencies auto-install)
+- `semantic-link-labs` installed before import (see Quick Start step 2): `%pip install semantic-link-labs`, or add it to the Spark environment
 
 ## Troubleshooting
 
@@ -128,6 +140,14 @@ The file must be in the notebook's Resources folder. Import using:
 ```python
 from builtin.fabric_logging_utils import FabricLogger
 ```
+
+### Import Error: `semantic-link-labs is required but is not installed`
+
+Install it before importing the framework: run `%pip install semantic-link-labs` in the first cell, or add it to the attached Spark environment, then re-run.
+
+### Notebook output (`print`/`display`) stops appearing
+
+This is caused by installing packages at runtime with a raw `pip`/`subprocess` call, which mutates the live kernel. Restart the session, then install `semantic-link-labs` up front (first-cell `%pip` or the Spark environment) before importing the framework. As of v3.4.4 the framework no longer installs anything at runtime.
 
 ### Semantic Model Not Created
 
@@ -142,6 +162,10 @@ logger.create_semantic_model_when_ready()
 Version 3.4.3 uses Fabric native tokens to avoid authentication issues. Ensure you're using the latest version.
 
 ## Version History
+
+### v3.4.4
+- Removed runtime `pip install` on import: `semantic-link-labs` must now be installed up front (first-cell `%pip` or the Spark environment). Shelling out to pip in a Fabric notebook could silently break notebook output for the rest of the session.
+- Import now fails fast with a clear message if `semantic-link-labs` is missing.
 
 ### v3.4.3 (September 2025)
 - Fixed TOM authentication using Fabric native tokens
